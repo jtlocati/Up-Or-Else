@@ -14,8 +14,10 @@ SOUND_PATHS = {
     "pipe": "media/pipesound.mp3",
     "yay": "media/yay.mp3"
 }
-CAM = 1
-
+if platform.system() == "Windows":
+    CAM = 1
+else:
+    CAM = "/dev/v4l/by-id/usb-046d_Brio_100_2625APEBEZJ8-video-index0"
 #Essnecally a DEBUG var for testing vs showing the persons current bed position.
 SCREEN = True
 
