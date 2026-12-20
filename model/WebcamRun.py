@@ -16,6 +16,9 @@ SOUND_PATHS = {
 }
 CAM = 1
 
+#Essnecally a DEBUG var for testing vs showing the persons current bed position.
+SCREEN = True
+
 #model conf, inital set to 0.5 for regression testing
 Confidence = .7
 
@@ -100,12 +103,13 @@ def main(end_time):
         cv2.putText(annotation, status_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 255, 0), 2)
 
         #show window
-        cv2.imshow("UpOrElse", annotation)
+        if SCREEN:
+            cv2.imshow("UpOrElse", annotation)
 
-        #cancelation
-        key_pressed = cv2.waitKey(1) & 0xFF
-        if key_pressed == ord("q"):
-            break
+            #cancelation
+            key_pressed = cv2.waitKey(1) & 0xFF
+            if key_pressed == ord("q"):
+                break
     camera.release()
     cv2.destroyAllWindows()
 
