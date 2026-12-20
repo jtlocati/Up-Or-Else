@@ -4,6 +4,8 @@ import pygame
 from datetime import datetime
 from helperFunctions.lights import TurnOnLights
 import time
+import platform
+
 
 WEIGHTS = "runs/detect/lying_in_bed/weights/best.pt"
 SOUND_PATHS = {
@@ -30,7 +32,10 @@ def main(end_time):
 
     #open the cam using windows DSHOW driver
 
-    camera = cv2.VideoCapture(CAM, cv2.CAP_DSHOW)
+    if platform.system() == "Windows":
+        camera = cv2.VideoCapture(CAM, cv2.CAP_DSHOW)
+    else:
+        camera = cv2.VideoCapture(CAM, cv2.CAP_V4L2)
     #cam failsafe
     if not camera.isOpened():
         raise MemoryError("Camera not opened")
