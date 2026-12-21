@@ -21,3 +21,25 @@ class Alarm(models.Model):
         local_time = timezone.localtime(self.scheduledTime)
         return local_time.strftime("%Y-%m-%d %H:%M")
 
+    #ensure alarm time is allowed
+    def clean(self):
+        now = timezone.now()
+        window = ALARM_WINDOW_TIME
+        #Check if alarm time is current
+        if self.scheduledTime <= now:
+            raise ValidationError("Time has passed")
+
+        #Ensure that all alarm windows are at least 40 min apart
+        earlyConflict  = self.scheduledTime + window
+        lateConflict = self.scheduledTime - window
+
+        nearAlarm = Alarm.objects.filter(scheduledTime__gt=earlyConflict, scheduledTime__gt=lateConflict)
+
+        for other_alarm in nearAlarm:
+            if other_alarm.pk == self.pk:
+                continue
+
+            other_time_text = str(other_alarm)
+            raise ValidationError(f"Alarm is too close to other alam period, First Alarm Period: {other_time_text}, Alarms must be 40min apart")
+
+        
