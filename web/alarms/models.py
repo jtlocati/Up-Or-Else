@@ -13,3 +13,11 @@ class Alarm(models.Model):
     #specify who set the alarm (False = Not Owners)
     AlarmRole = models.BooleanField(default=False)
     createdTime = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["scheduledTime"]
+
+    def __str__(self):
+        local_time = timezone.localtime(self.scheduledTime)
+        return local_time.strftime("%Y-%m-%d %H:%M")
+
