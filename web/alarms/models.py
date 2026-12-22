@@ -23,6 +23,8 @@ class Alarm(models.Model):
 
     #ensure alarm time is allowed
     def clean(self):
+        if self.scheduledTime is None:
+            return
         now = timezone.now()
         window = timedelta(minutes=ALARM_WINDOW_TIME)
         #Check if alarm time is current
