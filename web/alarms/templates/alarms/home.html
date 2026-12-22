@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UpOrElse: Wake Jet Up</title>
+</head>
+<body>
+  <h1>Wake Jet Up</h1>
+  <p>Pick a time. A camera checks if he is still in bed, and the alarm keeps going until he gets up.</p>
+
+  {% if just_booked %}
+    <p><strong>Booked! Jet will be woken up at your time.</strong></p>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Set alarm</button>
+  </form>
+
+  <h2>Upcoming alarms</h2>
+  {% if upcoming_alarms %}
+    <ul>
+      {% for alarm in upcoming_alarms %}
+        <li>{{ alarm.scheduled_for|date:"D M j, g:i A" }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No alarms yet. Be the first.</p>
+  {% endif %}
+</body>
+</html>
