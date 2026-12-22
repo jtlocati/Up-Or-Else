@@ -21,11 +21,17 @@ def home(request):
     #render upcoming alarms:
     upcomingAlarms = Alarm.objects.filter(scheduledTime__gt=timezone.now())
 
+    #add sucess case:
+    JustBooked = False
+    if request.GET.get("booked") == 1:
+        JustBooked = True
+
     return render(
         request,
         "alarms/home.html",
         {
             "form": form,
             "upcoming_alarms": upcomingAlarms,
+            "just_booked": JustBooked
         }
     )
