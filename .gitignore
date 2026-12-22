@@ -6,3 +6,5 @@ index.html
 __pycache__
 /runs
 JetsLightInfo.txt
+db.sqlite3
+web/alarms/migrations
