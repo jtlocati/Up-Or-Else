@@ -1,6 +1,6 @@
 from django.db import models
 from datetime import timedelta
-from web.alarms.GlobalVars import ALARM_WINDOW_TIME
+from alarms.GlobalVars import ALARM_WINDOW_TIME
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
@@ -24,16 +24,16 @@ class Alarm(models.Model):
     #ensure alarm time is allowed
     def clean(self):
         now = timezone.now()
-        window = ALARM_WINDOW_TIME
+        window = timedelta(minutes=ALARM_WINDOW_TIME)
         #Check if alarm time is current
         if self.scheduledTime <= now:
             raise ValidationError("Time has passed")
 
         #Ensure that all alarm windows are at least 40 min apart
-        earlyConflict  = self.scheduledTime + window
-        lateConflict = self.scheduledTime - window
+        earlyConflict  = self.scheduledTime - window
+        lateConflict = self.scheduledTime + window
 
-        nearAlarm = Alarm.objects.filter(scheduledTime__gt=earlyConflict, scheduledTime__gt=lateConflict)
+        nearAlarm = Alarm.objects.filter(scheduledTime__gt=earlyConflict, scheduledTime__lt=lateConflict)
 
         for other_alarm in nearAlarm:
             if other_alarm.pk == self.pk:
