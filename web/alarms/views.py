@@ -9,7 +9,7 @@ def home(request):
 
     #Inital Visit
     if request.method == "GET":
-        form = AlarmForm
+        form = AlarmForm()
     #user has posted a time, we fill form then send, then render
     else:
         form = AlarmForm(request.POST)
@@ -23,7 +23,7 @@ def home(request):
 
     #add sucess case:
     JustBooked = False
-    if request.GET.get("booked") == 1:
+    if request.GET.get("booked") == "1":
         JustBooked = True
 
     return render(

@@ -23,7 +23,7 @@
   {% if upcoming_alarms %}
     <ul>
       {% for alarm in upcoming_alarms %}
-        <li>{{ alarm.scheduled_for|date:"D M j, g:i A" }}</li>
+        <li>{{ alarm.scheduledTime|date:"D M j, g:i A" }}</li>
       {% endfor %}
     </ul>
   {% else %}
