@@ -10,3 +10,9 @@ class AlarmAdmin(admin.ModelAdmin):
     list_filter = ("AlarmRole")
 
     fields = ("scheduledTime")
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.AlarmRole = True
+        else:
+            pass
+        super().save_model(request, obj, form, change)
