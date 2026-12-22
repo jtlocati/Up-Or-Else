@@ -35,3 +35,6 @@ def home(request):
             "just_booked": JustBooked
         }
     )
+
+def upcoming_alarms(request):
+    
