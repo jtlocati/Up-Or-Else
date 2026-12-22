@@ -36,5 +36,14 @@ def home(request):
         }
     )
 
+#load upcoming alarms from DB
 def upcoming_alarms(request):
-    
+    upcoming_alarm = Alarm.objects.filter(scheduledTime__gt=timezone.now())
+
+    #build list
+    alams = []
+    for i in upcoming_alarm:
+        timeTXT = i.scheduledTime.isoformat()
+        alams.append(timeTXT)
+
+    return JsonResponse({"alarms": alams})
