@@ -7,9 +7,9 @@ from alarms.models import Alarm
 class AlarmAdmin(admin.ModelAdmin):
     list_display = ("scheduledTime", "AlarmRole", "createdTime")
 
-    list_filter = ("AlarmRole")
+    list_filter = ("AlarmRole",)
 
-    fields = ("scheduledTime")
+    fields = ("scheduledTime", )
     def save_model(self, request, obj, form, change):
         if not change:
             obj.AlarmRole = True
