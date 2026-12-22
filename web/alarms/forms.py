@@ -1,6 +1,6 @@
 from django import forms
 from alarms.models import Alarm
-from web.config.settings import TIME_ZONE
+from config.settings import TIME_ZONE
 
 #allow and implement rules on user-made alarm times
 class AlarmForm(forms.ModelForm):
