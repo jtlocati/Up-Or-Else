@@ -13,7 +13,7 @@ CACHE = "main_runfile/alarm_cache.json"
 PAST = "main_runfile/alarm_past.json"
 
 #gain list of alarms in %datetime then saves them to a specified folder
-def fetchAlarms(location):
+def fetchAlarms(AlarmList, location, work):
     try:
         responce = requests.get(URL, timeout=10)
     except requests.RequestException as error:
