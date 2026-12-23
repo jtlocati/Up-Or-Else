@@ -37,3 +37,31 @@ def fetchAlarms(location):
         json.dump(alarmTimes, file)
 
     return alarmTimes
+
+def dueAlarms(alarmTimes, spentTimes, now):
+
+    for alarm in alarmTimes:
+        if alarm >= now:
+            HasArived = True
+        else:
+            HasArived = False
+
+        if (now - alarm) <= timedelta(minutes=GRACE_PERIOD):
+            NotYetArrived = True
+        else:
+            NotYetArrived = False
+
+        if alarm in spentTimes:
+            SpentTime = True
+        else:
+            SpentTime = False
+
+        if HasArived and NotYetArrived and not SpentTime:
+            return alarm
+
+    return None
+
+def main():
+    print(f"Began scraping info @ {URL}")
+
+    alarm_times = fetchAlarms()
