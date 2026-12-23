@@ -12,7 +12,7 @@ GRACE_PERIOD = 5 #minutes
 CACHE = "main_runfile/alarm_cache.json"
 PAST = "main_runfile/alarm_past.json"
 
-#gain list of alarms in %datetime then saves them to a specified folder
+#gain list of alarms in %datetime from the website
 def fetchAlarms(AlarmList, location, work):
     try:
         responce = requests.get(URL, timeout=10)
@@ -25,23 +25,48 @@ def fetchAlarms(AlarmList, location, work):
         return None
 
     #extraction steps
-    feed = responce.json()
-    time_txt = feed.get("alarms", [])
+    try:
+        feed = responce.json()
+        time_txt = feed.get("alarms", [])
+
+        alarmTimes = []
+        for i in time_txt:
+            alarmTime = datetime.fromisoformat(i)
+            alarmTimes.append(alarmTime)
+    except (ValueError, AttributeError, TypeError) as error:
+        print(f"Could not read website data: {error}")
+        return None
+
+    return alarmTimes
+
+#save list of %datetime alarms to a specified file as text
+def saveAlarms(AlarmList, location):
+    time_txt = []
+    for alarm in AlarmList:
+        time_txt.append(alarm.isoformat())
+
+    with open(location, "w") as file:
+        json.dump(time_txt, file)
+
+#load list of alarms from a specified file back into %datetime
+def loadAlarms(location):
+    if not os.path.exists(location):
+        return []
+
+    with open(location, "r") as file:
+        time_txt = json.load(file)
 
     alarmTimes = []
     for i in time_txt:
         alarmTime = datetime.fromisoformat(i)
         alarmTimes.append(alarmTime)
-    if work:
-        with open(location, "w") as file:
-            json.dump(alarmTimes, file)
 
     return alarmTimes
 
 def dueAlarms(alarmTimes, spentTimes, now):
 
     for alarm in alarmTimes:
-        if alarm >= now:
+        if alarm <= now:
             HasArived = True
         else:
             HasArived = False
@@ -64,18 +89,18 @@ def dueAlarms(alarmTimes, spentTimes, now):
 def main():
     print(f"Began scraping info @ {URL}")
 
-    alarm_times = fetchAlarms([], CACHE, False)
-    spent_alarms = fetchAlarms([], PAST, False)
+    alarm_times = loadAlarms(CACHE)
+    spent_alarms = loadAlarms(PAST)
 
     #tracks when we acess endpoint
-    last_pool = False
+    last_pool = None
 
     while True:
         #Fire if alarm is due
-        DUEalarm = dueAlarms(alarm_times, spent_alarms, datetime.now())
+        DUEalarm = dueAlarms(alarm_times, spent_alarms, datetime.now(timezone.utc))
         if DUEalarm is not None:
             spent_alarms.append(DUEalarm)
-            fetchAlarms(spent_alarms, PAST, True)
+            saveAlarms(spent_alarms, PAST)
             print(f"firing alarm: {DUEalarm}")
             RunAlarm(False)
             last_pool = None
@@ -91,11 +116,12 @@ def main():
 
             if fresh_times is not None:
                 print(f"New times found!")
-                fetchAlarms(fresh_times, CACHE, True)
+                alarm_times = fresh_times
+                saveAlarms(fresh_times, CACHE)
                 print("New times synced")
             else:
                 print("No new times, trying again soon")
-    time.sleep(1)
+        time.sleep(1)
 
-if __name__ == "_main__":
+if __name__ == "__main__":
     main()
