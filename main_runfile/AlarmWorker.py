@@ -34,3 +34,13 @@ def fetchAlarms():
         alarmTimes.append(alarmTime)
 
     return alarmTimes
+
+
+def saveTimes(alarms, location):
+    time_text = []
+    for alarm in alarms:
+        time_text.append(alarm.isoformat())
+
+    with open(location, "w") as file:
+        json.dump(time_text, file)
+
