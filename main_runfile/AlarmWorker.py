@@ -12,7 +12,7 @@ GRACE_PERIOD = 5 #minutes
 CACHE = "main_runfile/alarm_cache.json"
 PAST = "main_runfile/alarm_past.json"
 
-#gain list of alarms in %datetime
+#gain list of alarms in %datetime then saves them to a specified folder
 def fetchAlarms(location):
     try:
         responce = requests.get(URL, timeout=10)
@@ -36,3 +36,4 @@ def fetchAlarms(location):
     with open(location, "w") as file:
         json.dump(alarmTimes, file)
 
+    return alarmTimes
