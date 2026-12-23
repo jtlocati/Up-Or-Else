@@ -10,4 +10,27 @@ PULL_TIMEOUT = 30 #seconds
 GRACE_PERIOD = 5 #minutes
 
 CACHE = "main_runfile/alarm_cache.json"
-PAST = ""
+PAST = "main_runfile/alarm_past.json"
+
+#gain list of alarms in %datetime
+def fetchAlarms():
+    try:
+        responce = requests.get(URL, timeout=10)
+    except requests.RequestException as error:
+        print(f"could not retreave data from website endpoint: {error}")
+        return None
+
+    if responce.status_code != 200:
+        print(f"Unsucessfull web API acess attempt: {responce.status_code}")
+        return None
+
+    #extraction steps
+    feed = responce.json()
+    time_txt = feed.get("alarms", [])
+
+    alarmTimes = []
+    for i in time_txt:
+        alarmTime = datetime.fromisoformat(i)
+        alarmTimes.append(alarmTime)
+
+    return alarmTimes
