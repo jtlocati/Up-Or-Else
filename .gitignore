@@ -8,3 +8,4 @@ __pycache__
 JetsLightInfo.txt
 db.sqlite3
 web/alarms/migrations
+main_runfile/alarm_cache.json

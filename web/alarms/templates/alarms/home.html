@@ -6,7 +6,11 @@
   <title>UpOrElse: Wake Jet Up</title>
 </head>
 <body>
-  <h1>Wake Jet Up</h1>
+  {% if just_booked %}
+    <h1>Alarm Set! - You cannot set anymore alarms today</h1>
+  {% else %}
+    <h1>Wake Jet Up</h1>
+  {% endif %}
   <p>Pick a time. A camera checks if he is still in bed, and the alarm keeps going until he gets up.</p>
 
   {% if just_booked %}
