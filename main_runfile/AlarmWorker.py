@@ -32,9 +32,9 @@ def fetchAlarms(location):
     for i in time_txt:
         alarmTime = datetime.fromisoformat(i)
         alarmTimes.append(alarmTime)
-
-    with open(location, "w") as file:
-        json.dump(alarmTimes, file)
+    if work:
+        with open(location, "w") as file:
+            json.dump(alarmTimes, file)
 
     return alarmTimes
 
@@ -64,4 +64,19 @@ def dueAlarms(alarmTimes, spentTimes, now):
 def main():
     print(f"Began scraping info @ {URL}")
 
-    alarm_times = fetchAlarms()
+    alarm_times = fetchAlarms([], CACHE, False)
+    spent_alarms = fetchAlarms([], PAST, False)
+
+    #tracks when we acess endpoint
+    last_pool = False
+
+    while True:
+        #Fire if alarm is due
+        DUEalarm = dueAlarms(alarm_times, spent_alarms, datetime.now())
+
+        if DUEalarm is not None:
+            spent_alarms.append(DUEalarm)
+            fetchAlarms(spent_alarms, PAST, True)
+            print(f"firing alarm: {DUEalarm}")
+            RunAlarm(False)
+            last_pool = None
