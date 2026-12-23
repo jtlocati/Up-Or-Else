@@ -13,7 +13,7 @@ CACHE = "main_runfile/alarm_cache.json"
 PAST = "main_runfile/alarm_past.json"
 
 #gain list of alarms in %datetime
-def fetchAlarms():
+def fetchAlarms(location):
     try:
         responce = requests.get(URL, timeout=10)
     except requests.RequestException as error:
@@ -33,14 +33,6 @@ def fetchAlarms():
         alarmTime = datetime.fromisoformat(i)
         alarmTimes.append(alarmTime)
 
-    return alarmTimes
-
-
-def saveTimes(alarms, location):
-    time_text = []
-    for alarm in alarms:
-        time_text.append(alarm.isoformat())
-
     with open(location, "w") as file:
-        json.dump(time_text, file)
+        json.dump(alarmTimes, file)
 
