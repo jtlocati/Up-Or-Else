@@ -73,10 +73,29 @@ def main():
     while True:
         #Fire if alarm is due
         DUEalarm = dueAlarms(alarm_times, spent_alarms, datetime.now())
-
         if DUEalarm is not None:
             spent_alarms.append(DUEalarm)
             fetchAlarms(spent_alarms, PAST, True)
             print(f"firing alarm: {DUEalarm}")
             RunAlarm(False)
             last_pool = None
+
+        if last_pool is None or (datetime.now() - last_pool).total_seconds() >= PULL_TIMEOUT:
+            ItsTime = True
+        else:
+            ItsTime = False
+
+        if ItsTime:
+            last_pool = datetime.now()
+            fresh_times = fetchAlarms([], "", False)
+
+            if fresh_times is not None:
+                print(f"New times found!")
+                fetchAlarms(fresh_times, CACHE, True)
+                print("New times synced")
+            else:
+                print("No new times, trying again soon")
+    time.sleep(1)
+
+if __name__ == "_main__":
+    main()
